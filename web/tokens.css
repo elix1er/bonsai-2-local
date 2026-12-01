@@ -1,0 +1,20 @@
+:root {
+  --ui-midnight: #020824;
+  --ui-navy: #08143d;
+  --ui-blue: #0055ff;
+  --ui-cyan: #00d4ff;
+  --ui-ice: #dffbff;
+  --ui-white: #f5fcff;
+  --ui-ink: #07112b;
+  --ui-muted: #a5b9d9;
+  --ui-gradient: linear-gradient(135deg, #00d4ff, #0055ff);
+  --ui-font-sans:
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ui-font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ui-radius-sm: 8px;
+  --ui-radius-md: 16px;
+  --ui-radius-lg: 24px;
+  --ui-space-unit: 4px;
+  --ui-glow: 0 0 48px rgb(0 85 255 / 24%);
+}

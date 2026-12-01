@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "./radatz-tokens.css";
+@import "./tokens.css";
 @theme {
   --font-sans: "Avenir Next", sans-serif;
 }
@@ -66,7 +66,7 @@ header {
 }
 .edition {
   display: block;
-  font: 8px/2.3 var(--radatz-font-mono);
+  font: 8px/2.3 var(--ui-font-mono);
   letter-spacing: 1.7px;
   color: #60708c;
 }
@@ -128,7 +128,7 @@ main {
 }
 .eyebrow {
   color: #0055ff;
-  font: 9px/1.6 var(--radatz-font-mono);
+  font: 9px/1.6 var(--ui-font-mono);
   letter-spacing: 2px;
   margin: 0 0 20px;
 }
@@ -278,7 +278,7 @@ textarea::placeholder {
 }
 .speaker {
   color: #6c7d96;
-  font: 9px var(--radatz-font-mono);
+  font: 9px var(--ui-font-mono);
   letter-spacing: 1.8px;
   margin-bottom: 12px;
 }
@@ -321,7 +321,7 @@ textarea::placeholder {
   line-height: 1.55;
 }
 .body code {
-  font: 12px var(--radatz-font-mono);
+  font: 12px var(--ui-font-mono);
 }
 .body :not(pre) > code {
   background: #e8edf6;

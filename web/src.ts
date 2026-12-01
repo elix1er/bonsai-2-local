@@ -2,7 +2,7 @@ import { errorMessage, type Message, type ModelMessage } from "./contracts.ts";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import "./style.css";
-import treeUrl from "../assets/radatz-symbol.svg";
+import treeUrl from "../assets/symbol.svg";
 import { CONTEXT_SIZE, contextUsage, requestChat } from "./chat.ts";
 import {
   loadSession,
@@ -16,11 +16,11 @@ const remote = !["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
 const idleText = remote ? "Hosted on a Mac" : "Only on this device";
 const readyText = remote ? "Connected to Bonsai" : "Local & ready";
 
-const tree = `<img src="${treeUrl}" alt="Radatz Consortium" />`;
+const tree = `<img src="${treeUrl}" alt="" />`;
 
 element("#app", HTMLElement).innerHTML = `
 <header>
-  <div class="brand">${tree}<span>RADATZ<span class="edition">CONSORTIUM / LOCAL INTELLIGENCE</span></span></div>
+  <div class="brand">${tree}<span>BONSAI<span class="edition">2 / LOCAL INTELLIGENCE</span></span></div>
   <div class="header-right">
     <span id="connection" role="status">Connecting</span>
     <button id="clear" class="quiet">New chat <span aria-hidden="true">↗</span></button>
