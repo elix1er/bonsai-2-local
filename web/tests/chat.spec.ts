@@ -37,6 +37,154 @@ async function send(page: Page, text: string) {
   ).toBeHidden();
 }
 
+test("local welcome renders the new identity and composer copy", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.goto("/");
+
+  await expect(page.locator(".brand")).toHaveText(
+    "BONSAI2 / LOCAL INTELLIGENCE",
+  );
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "A space for clear thinking.",
+    }),
+  ).toBeVisible();
+  await expect(page.getByText("PRIVATE BY DESIGN · BONSAI 27B")).toBeVisible();
+  await expect(
+    page.getByText("Your ideas. Your model. Your Mac."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("textbox", { name: "Message Bonsai" }),
+  ).toHaveAttribute("placeholder", "Where shall we begin?");
+
+  const headerSymbol = page.locator(".brand img");
+  const welcomeSymbol = page.locator("#welcome img");
+  await expect(headerSymbol).toHaveAttribute("alt", "");
+  await expect(welcomeSymbol).toHaveAttribute("alt", "");
+  expect(await welcomeSymbol.getAttribute("src")).toBe(
+    await headerSymbol.getAttribute("src"),
+  );
+  await expect(headerSymbol).toHaveJSProperty("naturalWidth", 470);
+  await expect(welcomeSymbol).toHaveJSProperty("naturalHeight", 450);
+});
+
+test("shared welcome identifies the host Mac instead of claiming the model is local", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.goto("http://bonsai.test:5187");
+
+  await expect(page.getByText("Running on your friend’s Mac.")).toBeVisible();
+  await expect(page.getByText("Your ideas. Your model. Your Mac.")).toHaveCount(
+    0,
+  );
+});
+
+test("redesigned header and composer fit a narrow viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await setup(page);
+  await page.goto("/");
+
+  const header = page.getByRole("banner");
+  const newChat = page.getByRole("button", { name: "New chat" });
+  const sendButton = page.getByRole("button", { name: "Send message" });
+  await expect(header).toHaveCSS("display", "flex");
+  await expect(page.locator(".suggestions")).toHaveCSS("flex-wrap", "wrap");
+  await expect(newChat).toBeInViewport({ ratio: 1 });
+  await expect(sendButton).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+
+  const compactHeight = await header.evaluate(
+    (node) => node.getBoundingClientRect().height,
+  );
+  await page.setViewportSize({ width: 601, height: 640 });
+  await expect
+    .poll(() => header.evaluate((node) => node.getBoundingClientRect().height))
+    .toBeGreaterThan(compactHeight);
+});
+
+test("narrow conversation keeps wide Markdown scrollable inside the answer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const code = `const text = "${"x".repeat(160)}";`;
+  const columns = Array.from({ length: 12 }, (_, i) => `Column ${i + 1}`);
+  const tableRow = (cells: string[]) => `| ${cells.join(" | ")} |`;
+  const markdown = [
+    `\`\`\`js\n${code}\n\`\`\``,
+    [
+      tableRow(columns),
+      tableRow(columns.map(() => "---")),
+      tableRow(columns.map(() => "Example")),
+    ].join("\n"),
+  ].join("\n\n");
+  await setup(page, (route) =>
+    route.fulfill({
+      contentType: "text/event-stream",
+      body: stream(markdown, "length"),
+    }),
+  );
+  await page.goto("/");
+  await send(page, "Show a wide example");
+
+  const conversation = page.getByRole("region", { name: "Conversation" });
+  const codeBlock = conversation.locator("pre");
+  const table = conversation.getByRole("table");
+  await expect(codeBlock).toContainText(code);
+  await expect(table.getByRole("cell")).toHaveCount(columns.length);
+  for (const scroller of [codeBlock, table]) {
+    expect(
+      await scroller.evaluate((node) => {
+        node.scrollLeft = node.scrollWidth;
+        return node.scrollLeft;
+      }),
+    ).toBeGreaterThan(0);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await expect(
+    conversation.getByRole("button", { name: "Continue generating" }),
+  ).toBeVisible();
+});
+
+test("composer focus and thinking state are visible during keyboard navigation", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.goto("/");
+
+  const composer = page.locator("#composer");
+  const thinking = page.getByRole("checkbox", {
+    name: "Think a little longer",
+  });
+  const toggle = composer.locator(".switch");
+  const idleBorder = await composer.evaluate(
+    (node) => getComputedStyle(node).borderTopColor,
+  );
+  const uncheckedColor = await toggle.evaluate(
+    (node) => getComputedStyle(node).backgroundColor,
+  );
+  await page.getByRole("textbox", { name: "Message Bonsai" }).focus();
+  await expect(composer).not.toHaveCSS("border-top-color", idleBorder);
+  await page.keyboard.press("Tab");
+  await expect(thinking).toBeFocused();
+  await expect(toggle).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Space");
+  await expect(thinking).toBeChecked();
+  await expect(toggle).not.toHaveCSS("background-color", uncheckedColor);
+  await page.keyboard.press("Space");
+  await expect(thinking).not.toBeChecked();
+  await expect(toggle).toHaveCSS("background-color", uncheckedColor);
+});
+
 test("local streaming, continuation, copy actions, and sanitized Markdown", async ({
   page,
 }) => {
